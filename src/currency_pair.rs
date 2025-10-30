@@ -1,3 +1,5 @@
+use std::fmt;
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct CurrencyPair {
     pub left: String,
@@ -23,6 +25,20 @@ impl CurrencyPair {
             left: left.to_string(),
             right: right.to_string(),
         })
+    }
+}
+
+impl std::str::FromStr for CurrencyPair {
+    type Err = anyhow::Error;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        CurrencyPair::new(s)
+    }
+}
+
+impl fmt::Display for CurrencyPair {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}{}", self.left, self.right)
     }
 }
 
