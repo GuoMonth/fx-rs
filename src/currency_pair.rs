@@ -1,6 +1,8 @@
 use std::fmt;
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct CurrencyPair {
     pub left: String,
     pub right: String,
@@ -39,6 +41,25 @@ impl std::str::FromStr for CurrencyPair {
 impl fmt::Display for CurrencyPair {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{}{}", self.left, self.right)
+    }
+}
+
+impl Serialize for CurrencyPair {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: serde::ser::Serializer,
+    {
+        serializer.serialize_str(&self.to_string())
+    }
+}
+
+impl<'de> Deserialize<'de> for CurrencyPair {
+    fn deserialize<D>(deserializer: D) -> Result<CurrencyPair, D::Error>
+    where
+        D: serde::de::Deserializer<'de>,
+    {
+        let s = String::deserialize(deserializer)?;
+        CurrencyPair::new(&s).map_err(serde::de::Error::custom)
     }
 }
 
